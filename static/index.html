@@ -3,48 +3,113 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Store</title>
+  <title>Task Manager Pro</title>
   <link rel="stylesheet" href="/static/style.css">
 </head>
 <body>
   <header>
-    <h1 id="storeName">Store</h1>
-    <p>Cross-Application REST API Integration</p>
+    <h1>Task Manager Pro</h1>
+    <div id="userBox" hidden>
+      Logged in as <b id="userName"></b>
+      <button id="logoutBtn" class="secondary">Log out</button>
+    </div>
   </header>
 
-  <main>
-    <section class="card">
-      <h2 id="formTitle">Add product</h2>
-      <form id="productForm">
-        <input id="name" placeholder="Name" required maxlength="100">
-        <input id="price" type="number" step="0.01" min="0" placeholder="Price (PLN)" required>
-        <input id="category" placeholder="Category" required maxlength="50">
-        <input id="description" placeholder="Description" maxlength="500">
-        <button type="submit" id="saveBtn">Add</button>
-        <button type="button" id="cancelBtn" hidden>Cancel</button>
+  <!-- ===== Login / register screen ===== -->
+  <section id="loginScreen" class="card narrow">
+    <h2>Log in</h2>
+    <form id="loginForm">
+      <input id="username" placeholder="Username" required minlength="3" maxlength="30">
+      <input id="password" type="password" placeholder="Password (min. 6 characters)" required minlength="6">
+      <button type="submit">Log in</button>
+      <button type="button" id="registerBtn" class="secondary">Create account</button>
+    </form>
+    <p id="loginError" class="error"></p>
+    <p class="muted">Demo account: <b>demo</b> / <b>demo1234</b></p>
+  </section>
+
+  <!-- ===== Main application ===== -->
+  <main id="appScreen" hidden>
+    <aside class="card">
+      <h2>Projects</h2>
+      <ul id="projectList"></ul>
+      <form id="projectForm">
+        <input id="projectName" placeholder="New project name" required maxlength="100">
+        <button type="submit">Add project</button>
       </form>
-      <p id="formError" class="error"></p>
-    </section>
+    </aside>
 
-    <section class="card">
-      <h2>Our products <span class="badge local">local database</span></h2>
-      <table>
-        <thead><tr><th>ID</th><th>Name</th><th>Price</th><th>Category</th><th>Description</th><th></th></tr></thead>
-        <tbody id="ourProducts"></tbody>
-      </table>
-    </section>
+    <div class="content">
+      <section class="card" id="statsPanel">
+        <h2>Statistics</h2>
+        <div class="stats">
+          <div class="stat"><b id="statTotal">0</b>All tasks</div>
+          <div class="stat"><b id="statTodo">0</b>To do</div>
+          <div class="stat"><b id="statInProgress">0</b>In progress</div>
+          <div class="stat"><b id="statDone">0</b>Done</div>
+          <div class="stat"><b id="statOverdue" class="overdue">0</b>Overdue</div>
+        </div>
+        <div id="projectProgress"></div>
+      </section>
 
-    <section class="card external">
-      <h2>External supplier products <span class="badge partner">partner REST API</span></h2>
-      <p id="externalStatus" class="muted">Loading...</p>
-      <table>
-        <thead><tr><th>ID</th><th>Name</th><th>Price</th><th>Category</th><th>Description</th></tr></thead>
-        <tbody id="externalProducts"></tbody>
-      </table>
-      <button id="reloadExternal">Reload external products</button>
-    </section>
+      <section class="card">
+        <h2 id="taskFormTitle">Add task</h2>
+        <form id="taskForm" class="grid">
+          <input id="taskTitle" placeholder="Task title" required maxlength="200">
+          <select id="taskProject" required></select>
+          <select id="taskPriority">
+            <option value="low">Low priority</option>
+            <option value="medium" selected>Medium priority</option>
+            <option value="high">High priority</option>
+          </select>
+          <select id="taskStatus">
+            <option value="todo">To do</option>
+            <option value="in_progress">In progress</option>
+            <option value="done">Done</option>
+          </select>
+          <input id="taskDue" type="date" title="Deadline">
+          <input id="taskDescription" placeholder="Description (optional)" maxlength="1000">
+          <button type="submit" id="taskSaveBtn">Add task</button>
+          <button type="button" id="taskCancelBtn" class="secondary" hidden>Cancel</button>
+        </form>
+        <p id="taskError" class="error"></p>
+      </section>
+
+      <section class="card">
+        <h2>Tasks <span id="filterInfo" class="muted"></span></h2>
+        <div class="filters">
+          <select id="filterStatus">
+            <option value="">All statuses</option>
+            <option value="todo">To do</option>
+            <option value="in_progress">In progress</option>
+            <option value="done">Done</option>
+          </select>
+          <select id="filterPriority">
+            <option value="">All priorities</option>
+            <option value="high">High</option>
+            <option value="medium">Medium</option>
+            <option value="low">Low</option>
+          </select>
+          <input id="filterSearch" placeholder="Search in titles...">
+          <select id="sortBy">
+            <option value="created">Newest first</option>
+            <option value="due_date">By deadline</option>
+            <option value="priority">By priority</option>
+            <option value="title">By title</option>
+          </select>
+        </div>
+        <table>
+          <thead>
+            <tr><th>Title</th><th>Project</th><th>Priority</th><th>Deadline</th><th>Status</th><th></th></tr>
+          </thead>
+          <tbody id="taskTable"></tbody>
+        </table>
+        <p id="noTasks" class="muted" hidden>No tasks found.</p>
+      </section>
+    </div>
   </main>
 
   <script src="/static/app.js"></script>
+  <script src="/static/stats.js"></script>
 </body>
 </html>
